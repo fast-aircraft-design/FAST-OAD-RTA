@@ -187,7 +187,7 @@ class PropellerComponent(AbstractPropulsiveComponent):
     ) -> (float, float):
         """
         Wrapper for the propeller thrust computation based on input flight conditions and shaft
-        power. Serves as a way to cache results to save potentially save time for an operation which
+        power. Serves as a way to cache results to potentially save time for an operation which
         can be "expensive" due to the call to fsolve. Static thrust formula is taken from
         :cite:`diehl1934static`
 
@@ -197,6 +197,9 @@ class PropellerComponent(AbstractPropulsiveComponent):
         :param propeller_diameter: propeller diameter in m
         :param propeller_k_efficiency: propeller efficiency tuning factor
         """
+        if propeller_shaft_power == 0.0:
+            return 0.0, 0.0
+
         if mach < LOW_SPEED_MACH_LIMIT:
             # Formulation for low speed operation
 
