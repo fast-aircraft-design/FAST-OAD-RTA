@@ -39,9 +39,13 @@ def propeller_component():
 def test_propeller_compute_single_point_backward(propeller_component):
     """Test single_point_backward() with a single FlightPoint."""
 
+    atm = Atmosphere(altitude=1000.0, altitude_in_feet=False)
+    atm.true_airspeed = 140.0  # In m/s
+
     fp = oad.FlightPoint()
     fp.thrust = 7000.0  # In N
-    fp.true_airspeed = 140.0  # In m/s
+    fp.true_airspeed = atm.true_airspeed
+    fp.mach = atm.mach
     fp.altitude = 1000.0  # In m
 
     propeller_component.compute_single_point_backward(flight_point=fp)
@@ -127,7 +131,7 @@ def test_propeller_thrust_from_shaft_power(propeller_component):
     )
 
     assert propeller_thrust == pytest.approx(15961.44, rel=1e-6)
-    assert efficiency == pytest.approx(0.0, rel=1e-6)
+    assert efficiency == pytest.approx(0.734329, rel=1e-6)
 
 
 def test_propeller_thrust_from_shaft_power_cache(propeller_component):
