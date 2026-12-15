@@ -78,9 +78,13 @@ def hybrid_parallel_module():
 def test_propulsion_system_module_compute_single_flight_point_backward(hybrid_parallel_module):
     """Test compute_flight_points() with a single FlightPoint."""
 
+    atm = Atmosphere(1000, altitude_in_feet=False)
+    atm.true_airspeed = 140.0  # m/s
+
     fp = oad.FlightPoint()
     fp.thrust = 7000.0  # N
-    fp.true_airspeed = 140.0  # m/s
+    fp.true_airspeed = atm.true_airspeed
+    fp.mach = atm.mach
     fp.thrust_is_regulated = 1
     fp.altitude = 1000.0  # In m
 
@@ -101,15 +105,20 @@ def test_propulsion_system_module_compute_single_flight_point_backward(hybrid_pa
 def test_propulsion_system_module_compute_multiple_flight_point_backward(hybrid_parallel_module):
     """Test compute_flight_points() with a single FlightPoint."""
 
+    atm = Atmosphere([1000.0, 1100.0], altitude_in_feet=False)
+    atm.true_airspeed = [140.0, 155.0]  # m/s
+
     fp1 = oad.FlightPoint()
     fp1.thrust = 7000.0  # N
-    fp1.true_airspeed = 140.0  # m/s
+    fp1.true_airspeed = atm.true_airspeed[0]
+    fp1.mach = atm.mach[0]
     fp1.thrust_is_regulated = 1
     fp1.altitude = 1000.0
 
     fp2 = oad.FlightPoint()
     fp2.thrust = 10000.0  # N
-    fp2.true_airspeed = 155.0  # m/s
+    fp2.true_airspeed = atm.true_airspeed[1]
+    fp2.mach = atm.mach[1]
     fp2.thrust_is_regulated = 1
     fp2.altitude = 1100.0
 
