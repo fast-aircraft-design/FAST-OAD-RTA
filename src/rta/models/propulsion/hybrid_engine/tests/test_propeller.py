@@ -5,6 +5,8 @@ This module tests the functionality of the PropellerComponent including power an
 calculations as well as the caching of "expensive" operations
 """
 
+import logging
+
 import fastoad.api as oad
 import pytest
 from stdatm import Atmosphere
@@ -47,6 +49,31 @@ def test_propeller_compute_single_point_backward(propeller_component):
     assert fp.propeller_shaft_power == pytest.approx(1109503.0, rel=1e-6)
     assert fp.propeller_power_rate == pytest.approx(0.495314, rel=1e-6)
     assert fp.propeller_efficiency == pytest.approx(0.883278, rel=1e-6)
+
+
+def test_catch_warning_propeller_compute_single_point_backward(caplog, propeller_component):
+    """Test single_point_backward() with a single FlightPoint."""
+
+    atm = Atmosphere(altitude=1000.0, altitude_in_feet=False)
+    atm.mach = LOW_SPEED_MACH_LIMIT * 0.75
+
+    fp = oad.FlightPoint()
+    fp.thrust = 7000.0  # In N
+    fp.true_airspeed = atm.true_airspeed  # In m/s
+    fp.mach = LOW_SPEED_MACH_LIMIT * 0.75
+    fp.altitude = 1000.0  # In m
+
+    with caplog.at_level(logging.DEBUG):
+        propeller_component.compute_single_point_backward(flight_point=fp)
+
+    assert (
+        "Different model used for backward mode efficiency computation, expect discrepancies with "
+        "forward mode." in caplog.text
+    )
+
+    assert fp.propeller_shaft_power == pytest.approx(432020.0, rel=1e-6)
+    assert fp.propeller_power_rate == pytest.approx(0.192866, rel=1e-6)
+    assert fp.propeller_efficiency == pytest.approx(0.817687, rel=1e-6)
 
 
 def test_propeller_theoretical_efficiency_function(propeller_component):

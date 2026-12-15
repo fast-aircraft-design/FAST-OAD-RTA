@@ -17,6 +17,7 @@ Theory
 #  You should have received a copy of the GNU General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import ClassVar
@@ -72,6 +73,8 @@ LOWEST_SAFE_TAS = 0.1
 K_CORR = 0.895
 INITIAL_EFFICIENCY_GUESS = 0.8
 LOW_SPEED_MACH_LIMIT = 0.2
+
+_LOGGER = logging.getLogger(__file__)
 
 
 @dataclass
@@ -130,6 +133,12 @@ class PropellerComponent(AbstractPropulsiveComponent):
         k_efficiency = scalarize(
             self.input_parameters["tuning:propulsion:propeller:k_efficiency"].get_val()
         )
+
+        if flight_point.mach < LOW_SPEED_MACH_LIMIT:
+            _LOGGER.debug(
+                "Different model used for backward mode efficiency computation, expect "
+                "discrepancies with forward mode."
+            )
 
         efficiency = self._propeller_efficiency_adt(
             thrust, propeller_diameter, density, true_airspeed
@@ -204,7 +213,6 @@ class PropellerComponent(AbstractPropulsiveComponent):
             # Formulation for low speed operation
 
             # Static thrust
-            efficiency = 0.0
             propeller_thrust_static = (
                 55000.0
                 * propeller_shaft_power
@@ -262,7 +270,8 @@ class PropellerComponent(AbstractPropulsiveComponent):
                     propeller_k_efficiency,
                 ),
             )[0]
-            efficiency = propeller_thrust * atmosphere.true_airspeed / propeller_shaft_power
+
+        efficiency = propeller_thrust * atmosphere.true_airspeed / propeller_shaft_power
 
         return propeller_thrust, efficiency
 
